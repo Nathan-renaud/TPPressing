@@ -12,6 +12,10 @@ package tppressing;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Scanner;
+import java.io.FileWriter;
+import java.io.FileReader;
+import java.io.BufferedReader;
+import java.io.IOException;
 
 public class Etablissement {
     
@@ -24,6 +28,8 @@ public class Etablissement {
     private static final int MAX_CLIENTS=100;
     private static final int MAX_DEPOTS=100;
     private Scanner sc;   // pour les saisies au clavier (un seul Scanner pour toute la classe)
+    private static final String FICH_CLIENTS = "clients.txt";  // fichier de sauvegarde des clients
+    private static final String FICH_DEPOTS = "depots.txt";
     
     
     public Etablissement (String nom, double[][] tabTarifs){
@@ -66,7 +72,8 @@ public class Etablissement {
         return nouveau;
     }
 
-
+    
+    
     public Client ajouter(String nom, String tel, String email) {
         if (nbreClients >= MAX_CLIENTS) {
             return null;
@@ -82,8 +89,9 @@ public class Etablissement {
         nbreClients++;
         return nouveau;
     }
-
-
+    
+    
+    
     public Client rechercher(String nom, String tel) {
         for (int i = 0; i < nbreClients; i++) {
             Client courant = tabClients[i];
@@ -134,8 +142,10 @@ public class Etablissement {
     public double ajouter(Client client, char categorie, int typeTache) {
         return ajouterDepot(client, new PrestationIntensive(categorie, typeTache));
     }
-
-
+    
+    
+    
+    
     // Saisie d'une catégorie : on redemande tant que ce n'est pas A, B ou C
     private char saisirCategorie() {
         String ch;
@@ -235,8 +245,11 @@ public class Etablissement {
             System.out.println(nb + " vetement(s) recupere(s).");
         }
     }
-
-
+    
+    
+    
+    
+    
     // Affiche tous les dépôts effectués à une date donnée
     public void lister(LocalDate dateD) {
         int nb = 0;
@@ -272,6 +285,101 @@ public class Etablissement {
             System.out.println("Aucun depot pour ce client entre le " + dateDeb + " et le " + dateFin);
         }
     }
-
-
+    
+    // Sauvegarde le tableau des clients dans le fichier texte (une ligne par client)
+    public void versFichierClients() throws IOException {
+        FileWriter fw = new FileWriter(FICH_CLIENTS);
+        for (int i = 0; i < nbreClients; i++) {
+            String infos = tabClients[i].versFichier();
+            fw.write(infos + System.lineSeparator());
+        }
+        fw.close();
+    }
+    
+    // Charge le tableau des clients depuis le fichier texte.
+    // Le fichier a été écrit à partir du tableau trié : il est donc déjà dans l'ordre.
+    public void depuisFichierClients() throws IOException {
+        FileReader fr = new FileReader(FICH_CLIENTS);
+        BufferedReader br = new BufferedReader(fr);
+        
+        String ligne = br.readLine();
+        nbreClients = 0;
+        while (ligne != null) {                     // readLine() retourne null en fin de fichier
+            // " : " avec les espaces, pour ne pas couper les dates (10:00) dans le fichier des dépôts
+            String[] b = ligne.split(" : ");
+            Client client;
+            if (b.length == 2) {                    // nom : tel
+                client = new Client(b[0], b[1]);
+            } else {                                // nom : tel : email
+                client = new Client(b[0], b[1], b[2]);
+            }
+            tabClients[nbreClients] = client;
+            nbreClients++;
+            ligne = br.readLine();
+        }
+        fr.close();
+    }
+    
+    // Sauvegarde le tableau des dépôts dans le fichier texte (3 lignes par dépôt)
+    public void versFichierDepots() throws IOException {
+        FileWriter fw = new FileWriter(FICH_DEPOTS);
+        for (int i = 0; i < nbreDepots; i++) {
+            String infos = tabDepots[i].versFichier();
+            fw.write(infos + System.lineSeparator());
+        }
+        fw.close();
+    }
+    
+    // Charge le tableau des dépôts depuis le fichier texte.
+    // À appeler APRÈS depuisFichierClients, car on retrouve chaque client avec rechercher().
+    public void depuisFichierDepots() throws IOException {
+        FileReader fr = new FileReader(FICH_DEPOTS);
+        BufferedReader br = new BufferedReader(fr);
+        
+        String ligne1 = br.readLine();
+        nbreDepots = 0;
+        while (ligne1 != null) {
+            String ligne2 = br.readLine();
+            String ligne3 = br.readLine();
+            
+            // Ligne 1 : numéro : date de dépôt (: date de récupération)
+            String[] l1 = ligne1.split(" : ");
+            int num = Integer.valueOf(l1[0]);
+            LocalDateTime dateD = LocalDateTime.parse(l1[1]);
+            
+            // Ligne 2 : nom : téléphone du client
+            String[] l2 = ligne2.split(" : ");
+            Client client = rechercher(l2[0], l2[1]);
+            
+            // Ligne 3 : la prestation et le prix
+            //   2 morceaux -> standard  (A : 25.7)
+            //   3 morceaux -> express   (A : true : 17.0)  ou  intensive (A : 1 : 21.1)
+            String[] l3 = ligne3.split(" : ");
+            char categorie = l3[0].charAt(0);
+            Prestation prest;    // variable polymorphe : reçoit un objet de l'une des sous-classes
+            double prix;
+            if (l3.length == 2) {
+                prest = new PrestationStandard(categorie);
+                prix = Double.valueOf(l3[1]);
+            } else {
+                if (l3[1].equals("true") || l3[1].equals("false")) {
+                    prest = new PrestationExpress(categorie, Boolean.valueOf(l3[1]));
+                } else {
+                    prest = new PrestationIntensive(categorie, Integer.valueOf(l3[1]));
+                }
+                prix = Double.valueOf(l3[2]);
+            }
+            
+            Depot depot = new Depot(num, client, prest, prix, dateD);
+            if (l1.length == 3) {                     // le vêtement a déjà été récupéré
+                depot.setDateR(LocalDateTime.parse(l1[2]));
+            }
+            tabDepots[nbreDepots] = depot;
+            nbreDepots++;
+            
+            ligne1 = br.readLine();                   // 1re ligne du dépôt suivant
+        }
+        fr.close();
+    }
+    
 }

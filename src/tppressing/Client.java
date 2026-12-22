@@ -59,4 +59,12 @@ public class Client {
     }
     
     
+    public String versFichier(){
+        String texte = nom + " : " + tel;
+        // on teste null EN PREMIER, sinon email.equals(...) planterait quand email vaut null
+        if (!(email == null || email.equals(""))) {
+            texte += " : " + email;
+        }
+        return texte;
+    }
 }

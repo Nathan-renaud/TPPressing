@@ -27,8 +27,14 @@ public class PrestationExpress extends Prestation {
         }
         return prix;
     }
-
-
+    
+    
+    @Override
+    public String versFichier() {
+        return super.versFichier() + " : " + repassage;
+    }
+    
+    
     @Override
     public String toString () {
         return "["+super.toString()+"; "+repassage+"]";

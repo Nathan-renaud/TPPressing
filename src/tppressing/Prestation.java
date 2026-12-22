@@ -41,8 +41,13 @@ public class Prestation {
     public double nettoyage (double[][] tabTarifs) {
         return lavage(tabTarifs) + sechage(tabTarifs) + detachage(tabTarifs);
     }
-
-
+    
+    
+    public String versFichier() {
+        return "" + categorie;
+    }
+    
+    
     @Override
     public String toString () {
         return "["+categorie+"]";

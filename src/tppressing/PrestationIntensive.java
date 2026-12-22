@@ -33,8 +33,14 @@ public class PrestationIntensive extends PrestationStandard {
     
     // nettoyage() est héritée de PrestationStandard : grâce au polymorphisme,
     // elle appelle automatiquement les versions majorées de lavage() et detachage()
-
-
+    
+    
+    // Ligne du fichier : catégorie puis type de tache, par exemple "A : 1"
+    @Override
+    public String versFichier() {
+        return super.versFichier() + " : " + typeTache;
+    }
+    
     @Override
     public String toString () {
         return "["+super.toString()+"; "+typeTache+"]";

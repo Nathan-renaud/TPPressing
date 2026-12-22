@@ -61,6 +61,16 @@ public class Depot {
         }
         return texte;
     }
-
-
+    
+    
+    public String versFichier(){
+        String texte = num + " : " + dateD;
+        if (dateR != null) {
+            texte += " : " + dateR;
+        }
+        texte += System.lineSeparator() + client.getNom() + " : " + client.getTel();
+        texte += System.lineSeparator() + prest.versFichier() + " : " + prix;   // liaison dynamique
+        return texte;
+    }
+    
 }

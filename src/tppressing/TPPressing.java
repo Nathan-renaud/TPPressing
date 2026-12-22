@@ -10,11 +10,12 @@
 package tppressing;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.io.IOException;
 import java.util.Scanner;
 
 public class TPPressing {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         
         Scanner sc = new Scanner(System.in);
         // lignes : lavage, séchage, détachage, repassage ; colonnes : catégories A, B, C
@@ -25,6 +26,10 @@ public class TPPressing {
             {5.0, 5.0,  8.0}
         };
         Etablissement pressing = new Etablissement("Pressing EPF", tarifs);
+        
+        // Chargement des fichiers (les clients d'abord, les dépôts en ont besoin)
+        pressing.depuisFichierClients();
+        pressing.depuisFichierDepots();
         
         // Menu
         int choix;
@@ -38,7 +43,7 @@ public class TPPressing {
             System.out.println("5 - Recuperer des vetements");
             System.out.println("6 - Lister les depots d'une date");
             System.out.println("7 - Lister les depots d'un client entre deux dates");
-            System.out.println("0 - Quitter");
+            System.out.println("0 - Quitter (et sauvegarder)");
             System.out.println("Votre choix : ");
             choix = sc.nextInt();
             sc.nextLine();   // vide la fin de ligne laissée par nextInt
@@ -110,6 +115,11 @@ public class TPPressing {
                 default -> System.out.println("Choix invalide.");
             }
         } while (choix != 0);
+        
+        //Sauvegarde avant de quitter
+        pressing.versFichierClients();
+        pressing.versFichierDepots();
+        System.out.println("Clients et depots sauvegardes dans les fichiers texte.");
     
     }
     
