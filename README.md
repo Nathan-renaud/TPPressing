@@ -71,8 +71,33 @@ TPPressing/
 └── README.md
 ```
 
-## Lancer le programme
+## Ouvrir et exécuter le projet
 
-1. Ouvrir le dossier dans NetBeans avec *File → Open Project*.
-2. Lancer le projet avec *Run*. La classe principale est `tppressing.TPPressing`.
-3. Les fichiers `clients.txt` et `depots.txt` doivent se trouver à la racine du projet, qui sert de dossier d'exécution.
+### 1. Récupérer le projet
+
+```
+git clone https://github.com/Nathan-renaud/TPPressing.git
+cd TPPressing
+```
+La version rendue est figée par le tag `v1.0`.
+
+### 2a. Avec NetBeans (méthode conseillée)
+
+1. *File → Open Project…*, puis sélectionner le dossier `TPPressing`.
+2. Clic droit sur le projet → *Run* (ou touche **F6**).
+3. Le menu s'affiche dans la fenêtre *Output* : taper le numéro d'une action puis **Entrée**.
+
+### 2b. En ligne de commande (PowerShell ou Terminal)
+
+Il faut un JDK installé (vérifier avec `java -version`). Depuis la racine du projet :
+
+```
+javac -d build/classes src/tppressing/*.java
+java -cp build/classes tppressing.TPPressing
+```
+
+### Remarques
+
+- Le programme doit être lancé **depuis la racine du projet**, car il lit et écrit `clients.txt` et `depots.txt` dans ce dossier.
+- Il faut quitter avec **0** pour que les nouveaux clients et dépôts soient sauvegardés.
+- Les dates se saisissent au format `aaaa-mm-jj` (par exemple `2026-08-12`).
